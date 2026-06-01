@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import { getImageUrl } from '@/utils/image'
 import MusicPlayer from '@/components/MusicPlayer.vue'
+
 
 const router = useRouter()
 const route = useRoute()
@@ -74,11 +76,11 @@ function logout() {
 
       <!-- 底部用户信息 -->
       <div class="sidebar-footer" v-if="userStore.isLoggedIn">
-        <div class="user-avatar">
-          <img v-if="userStore.avatarUrl" :src="userStore.avatarUrl" />
+        <div class="user-avatar" @click="router.push('/profile')" style="cursor: pointer;">
+          <img v-if="userStore.avatarUrl" :src="getImageUrl(userStore.avatarUrl)" />
           <span v-else>👤</span>
         </div>
-        <div class="user-name">{{ userStore.username }}</div>
+        <div class="user-name" @click="router.push('/profile')" style="cursor: pointer;">{{ userStore.username }}</div>
       </div>
       <div class="sidebar-footer" v-else>
         <router-link to="/login" class="login-btn">登录</router-link>
@@ -102,14 +104,10 @@ function logout() {
   <!-- 右侧区域：通知 + 头像 -->
   <div class="top-actions">
     <span class="notif">🔔</span>
-    <div 
-      class="top-avatar" 
-      @click="userStore.isLoggedIn ? router.push('/profile') : router.push('/login')"
-      style="cursor: pointer;"
-    >
-      <img v-if="userStore.avatarUrl" :src="userStore.avatarUrl" />
-      <span v-else>👤</span>
-    </div>
+    <div class="top-avatar" @click="userStore.isLoggedIn ? router.push('/profile') : router.push('/login')">
+  <img v-if="userStore.avatarUrl" :src="getImageUrl(userStore.avatarUrl)" />
+  <span v-else>👤</span>
+</div>
   </div>
 </header>
 
@@ -234,12 +232,14 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 16px;
+  flex-shrink: 0;
 }
 
 .user-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 .user-name {
@@ -336,12 +336,14 @@ body {
   overflow: hidden;
   background: #e5e7eb;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .top-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 .page-content {
