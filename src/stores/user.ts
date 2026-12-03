@@ -34,7 +34,9 @@ export const useUserStore = defineStore('user', () => {
     userId.value = 0
     role.value = ''
     avatarUrl.value = ''
-    localStorage.clear()
+    for (const key of ['token', 'username', 'userId', 'role', 'avatarUrl']) {
+      localStorage.removeItem(key)
+    }
   }
 
   return { token, username, userId, role, avatarUrl, isLoggedIn, isAdmin, login, logout, setAvatar }
