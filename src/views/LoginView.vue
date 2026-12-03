@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import request from '@/utils/request'
 
 const router = useRouter()      // 用于跳转页面
+const route = useRoute()
 const userStore = useUserStore()
 
 const isRegister = ref(false)   // 切换登录/注册模式
@@ -37,8 +38,10 @@ async function handleSubmit() {
     } else {
       // 登录成功，保存用户信息
       userStore.login(response.data)
-      alert(`欢迎回来，${response.data.username}！`)
-      router.push('/')  // 跳回首页
+      const redirect = route.query.redirect
+      const next = typeof redirect === 'string' && redirect.startsWith('/') &&
+        !redirect.startsWith('//') ? router.resolve(redirect) : null
+      await router.replace(next?.meta.requiresAuth ? next.fullPath : '/')
     }
   } catch (err: any) {
     errorMsg.value = err.response?.data?.detail || '请求失败'

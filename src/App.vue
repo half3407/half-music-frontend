@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { getImageUrl } from '@/utils/image'
@@ -8,6 +9,19 @@ import MusicPlayer from '@/components/MusicPlayer.vue'
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
+const searchText = ref('')
+
+watch(() => route.query.q, (value) => {
+  if (route.name === 'search') searchText.value = typeof value === 'string' ? value : ''
+}, { immediate: true })
+watch(() => route.name, (name) => {
+  if (name === 'search') searchText.value = typeof route.query.q === 'string' ? route.query.q : ''
+})
+
+function search() {
+  const q = searchText.value.trim()
+  if (q) void router.push({ name: 'search', query: { q } })
+}
 
 const navItems = [
   { name: '首页', icon: '🏠', path: '/' },
@@ -96,10 +110,10 @@ function logout() {
     <button @click="router.forward()">→</button>
   </div>
   
-  <div class="search-box">
-    <span class="search-icon">🔍</span>
-    <input type="text" placeholder="搜索..." />
-  </div>
+  <form class="search-box" role="search" @submit.prevent="search">
+    <button type="submit" aria-label="搜索">🔍</button>
+    <input v-model="searchText" type="search" aria-label="搜索歌曲、歌手或歌单" placeholder="搜索歌曲、歌手或歌单" />
+  </form>
   
   <!-- 右侧区域：通知 + 头像 -->
   <div class="top-actions">
@@ -314,7 +328,11 @@ body {
   background: transparent;
 }
 
-.search-icon {
+.search-box button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
   color: var(--text-muted);
 }
 

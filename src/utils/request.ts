@@ -16,4 +16,18 @@ request.interceptors.request.use((config) => {
   return config
 })
 
+export function onSessionExpired(handler: () => void) {
+  request.interceptors.response.use(undefined, (error: unknown) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401 &&
+        !['/users/login', '/users/register'].includes(error.config?.url ?? '')) {
+      const user = useUserStore()
+      if (user.token && error.config?.headers.get('Authorization') === `Bearer ${user.token}`) {
+        user.logout()
+        handler()
+      }
+    }
+    return Promise.reject(error)
+  })
+}
+
 export default request
